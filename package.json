@@ -1,0 +1,23 @@
+{
+  "name": "telecom-canada-digest",
+  "version": "1.0.0",
+  "description": "Digest Télécoms Canada — Surveillance hebdomadaire Bell, Rogers, Telus, CRTC",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "date-fns": "^3.6.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.23.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.1",
+    "eslint": "^9.3.0",
+    "vite": "^8.0.16"
+  }
+}

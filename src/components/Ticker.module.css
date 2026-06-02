@@ -1,0 +1,10 @@
+
+.ticker{background:var(--paper2);border-bottom:1px solid var(--border);height:34px;display:flex;align-items:center;overflow:hidden;}
+.label{background:var(--red);color:white;font-size:0.62rem;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;padding:0 11px;height:34px;display:flex;align-items:center;flex-shrink:0;}
+.track{overflow:hidden;flex:1;height:34px;display:flex;align-items:center;}
+.inner{display:flex;gap:32px;animation:tickerScroll 55s linear infinite;white-space:nowrap;padding-left:24px;}
+.inner:hover{animation-play-state:paused;}
+@keyframes tickerScroll{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+.item{font-size:0.75rem;color:var(--ink2);display:flex;align-items:center;gap:6px;}
+.tag{font-weight:500;color:var(--red);}
+.sep{color:var(--ink4);margin:0 12px;}

@@ -1,0 +1,22 @@
+
+.card{background:white;border:1px solid var(--border);border-radius:8px;padding:1.25rem;box-shadow:var(--sh);transition:box-shadow 0.2s,transform 0.2s;position:relative;overflow:hidden;}
+.card:hover{box-shadow:var(--shm);transform:translateY(-2px);}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.bell::before{background:var(--bell);}
+.rogers::before{background:var(--rogers);}
+.telus::before{background:linear-gradient(90deg,var(--telus-g) 50%,var(--telus) 50%);}
+.logo{display:flex;align-items:center;gap:9px;margin-bottom:0.85rem;}
+.badge{width:36px;height:36px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:700;font-size:0.95rem;color:white;flex-shrink:0;}
+.name{font-family:var(--serif);font-size:1rem;font-weight:700;color:var(--ink);}
+.type{font-size:0.63rem;color:var(--ink4);text-transform:uppercase;letter-spacing:0.07em;}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0.85rem 0;}
+.metric{background:var(--paper2);border-radius:4px;padding:6px 8px;}
+.metVal{font-weight:500;font-size:0.95rem;color:var(--ink);display:block;line-height:1.2;}
+.metLabel{font-size:0.62rem;color:var(--ink4);text-transform:uppercase;letter-spacing:0.05em;}
+.filiales{margin-top:0.85rem;padding-top:0.85rem;border-top:1px solid var(--border);}
+.filTitle{font-size:0.62rem;text-transform:uppercase;letter-spacing:0.10em;color:var(--ink4);margin-bottom:5px;font-weight:500;}
+.chips{display:flex;flex-wrap:wrap;gap:4px;}
+.chip{font-size:0.65rem;padding:2px 7px;border-radius:20px;border:1px solid var(--border-s);color:var(--ink2);}
+.status{display:flex;align-items:center;gap:5px;margin-top:0.85rem;font-size:0.73rem;color:var(--ink3);}
+.dot{width:6px;height:6px;border-radius:50%;background:#22c55e;flex-shrink:0;box-shadow:0 0 0 2px rgba(34,197,94,0.18);}
+.dot.warn{background:#f59e0b;box-shadow:0 0 0 2px rgba(245,158,11,0.18);}

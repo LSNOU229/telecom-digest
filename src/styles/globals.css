@@ -1,0 +1,25 @@
+:root {
+  --ink:#0d1117;--ink2:#2c3440;--ink3:#5a6472;--ink4:#8a96a3;
+  --paper:#faf8f4;--paper2:#f0ede6;--paper3:#e5e0d5;
+  --red:#c8370d;--red2:#e8501f;--red-light:#fdf0ec;
+  --bell:#c8102e;--rogers:#d32f2f;--telus:#6b3fa0;
+  --telus-g:#4caf50;--freedom:#f57c00;--video:#00838f;--crtc:#1a6b4a;
+  --border:rgba(13,17,23,0.10);--border-s:rgba(13,17,23,0.18);
+  --serif:'Playfair Display',Georgia,serif;
+  --sans:'DM Sans',system-ui,sans-serif;
+  --mono:'DM Mono',monospace;
+  --sh:0 1px 4px rgba(0,0,0,0.08);--shm:0 8px 24px rgba(0,0,0,0.12);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased;}
+a{color:inherit;text-decoration:none;}
+button{font-family:var(--sans);cursor:pointer;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+@keyframes spin{to{transform:rotate(360deg);}}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.45;}}
+@keyframes tickerScroll{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+@keyframes progressAnim{0%{width:0%;}40%{width:45%;}70%{width:72%;}90%{width:88%;}100%{width:95%;}}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,0.25);border-top-color:white;border-radius:50%;animation:spin 0.7s linear infinite;flex-shrink:0;}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 2px rgba(34,197,94,0.25);animation:pulse 2s infinite;flex-shrink:0;}
