@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f5c842">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Culture Quiz">
+<title>Quiz Culture Générale</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  :root {
+    --bg: #0f0e17;
+    --surface: #1a1926;
+    --surface2: #231f36;
+    --gold: #f5c842;
+    --gold-dim: #b89020;
+    --text: #ede8f5;
+    --muted: #8b84a3;
+    --correct: #4ade80;
+    --wrong: #f87171;
+    --radius: 14px;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overscroll-behavior: none;
+  }
+
+  /* ── HEADER ── */
+  header {
+    width: 100%;
+    padding: 20px 20px 16px;
+    padding-top: max(20px, env(safe-area-inset-top, 20px));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #2a2640;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 10;
+  }
+  .brand {
+    font-weight: 800;
+    font-size: 1.05rem;
+    letter-spacing: .04em;
+    color: var(--gold);
+  }
+  .brand span { color: var(--text); font-weight: 400; }
+  #header-right { font-size: .78rem; color: var(--muted); }
+
+  /* ── MAIN ── */
+  main {
+    width: 100%;
+    max-width: 680px;
+    padding: 24px 16px calc(32px + var(--safe-bottom));
+    flex: 1;
+  }
+
+  /* ── HOME SCREEN ── */
+  #screen-home { display: flex; flex-direction: column; gap: 28px; }
+
+  .hero h1 {
+    font-size: clamp(1.9rem, 7vw, 3rem);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 10px;
+  }
+  .hero h1 em { font-style: normal; color: var(--gold); }
+  .hero p { color: var(--muted); font-size: 1rem; line-height: 1.6; }
+
+  .chapter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .chapter-card {
+    background: var(--surface);
+    border: 2px solid #2a2640;
+    border-radius: var(--radius);
+    padding: 18px 14px;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    min-height: 90px;
+  }
+  .chapter-card:active { background: var(--surface2); }
+  .chapter-card.selected {
+    border-color: var(--gold);
+    background: var(--surface2);
+  }
+  .ch-icon { font-size: 1.8rem; margin-bottom: 6px; }
+  .ch-name {
+    font-weight: 700;
+    font-size: .85rem;
+    line-height: 1.3;
+    margin-bottom: 4px;
+  }
+  .ch-count { font-size: .75rem; color: var(--muted); }
+
+  .controls {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .control-group { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 120px; }
+  .control-group label { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .control-group select {
+    background: var(--surface);
+    border: 2px solid #2a2640;
+    border-radius: 10px;
+    color: var(--text);
+    padding: 12px 14px;
+    font-family: inherit;
+    font-size: .9rem;
+    cursor: pointer;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238b84a3' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+  }
+  .control-group select:focus { border-color: var(--gold); }
+
+  .btn-start {
+    padding: 14px 28px;
+    background: var(--gold);
+    color: #0f0e17;
+    border: none;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: opacity .15s;
+    white-space: nowrap;
+    touch-action: manipulation;
+    min-height: 48px;
+    flex-shrink: 0;
+  }
+  .btn-start:active { opacity: .8; }
+  .btn-start:disabled { opacity: .35; cursor: not-allowed; }
+
+  /* ── QUIZ SCREEN ── */
+  #screen-quiz { display: none; flex-direction: column; gap: 20px; }
+
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .quiz-meta {
+    font-size: .82rem;
+    color: var(--muted);
+    font-weight: 700;
+    letter-spacing: .04em;
+    white-space: nowrap;
+  }
+  .quiz-progress-wrap {
+    flex: 1;
+    height: 5px;
+    background: var(--surface2);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .quiz-progress-bar {
+    height: 100%;
+    background: var(--gold);
+    border-radius: 99px;
+    transition: width .4s ease;
+  }
+  .score-live {
+    font-weight: 700;
+    font-size: .82rem;
+    color: var(--gold);
+    white-space: nowrap;
+  }
+
+  .question-card {
+    background: var(--surface);
+    border: 2px solid #2a2640;
+    border-radius: var(--radius);
+    padding: 22px 18px;
+  }
+  .question-num {
+    font-size: .72rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    margin-bottom: 12px;
+  }
+  .question-text {
+    font-weight: 700;
+    font-size: 1.1rem;
+    line-height: 1.5;
+    margin-bottom: 22px;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn {
+    background: var(--surface2);
+    border: 2px solid #2a2640;
+    border-radius: 12px;
+    padding: 16px 16px;
+    text-align: left;
+    color: var(--text);
+    font-family: inherit;
+    font-size: .95rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: border-color .12s, background .12s;
+    touch-action: manipulation;
+    min-height: 54px;
+    line-height: 1.35;
+  }
+  .option-btn:active:not(:disabled) { background: #2a2542; }
+  .option-btn:disabled { cursor: default; }
+  .option-btn .opt-key {
+    min-width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: #2a2640;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: .8rem;
+    text-transform: uppercase;
+    flex-shrink: 0;
+    transition: background .12s;
+  }
+  .option-btn.correct {
+    border-color: var(--correct);
+    background: rgba(74,222,128,.1);
+  }
+  .option-btn.correct .opt-key { background: var(--correct); color: #0f0e17; }
+  .option-btn.wrong {
+    border-color: var(--wrong);
+    background: rgba(248,113,113,.1);
+  }
+  .option-btn.wrong .opt-key { background: var(--wrong); color: #0f0e17; }
+
+  .feedback-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 50px;
+  }
+  .feedback-msg { font-weight: 600; font-size: .95rem; }
+  .feedback-msg.ok { color: var(--correct); }
+  .feedback-msg.bad { color: var(--wrong); }
+
+  .btn-next {
+    padding: 13px 24px;
+    background: var(--gold);
+    color: #0f0e17;
+    border: none;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: .92rem;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s;
+    white-space: nowrap;
+    touch-action: manipulation;
+    min-height: 48px;
+  }
+  .btn-next.visible { opacity: 1; pointer-events: auto; }
+  .btn-next:active { opacity: .8; }
+
+  /* ── RESULTS SCREEN ── */
+  #screen-results { display: none; flex-direction: column; gap: 24px; }
+
+  .result-hero { text-align: center; padding: 12px 0; }
+  .result-emoji { font-size: 3.5rem; margin-bottom: 10px; }
+  .result-score {
+    font-weight: 800;
+    font-size: clamp(2.6rem, 12vw, 4.5rem);
+    color: var(--gold);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .result-label { color: var(--muted); font-size: .98rem; }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .result-stat {
+    background: var(--surface);
+    border: 2px solid #2a2640;
+    border-radius: var(--radius);
+    padding: 14px 10px;
+    text-align: center;
+  }
+  .result-stat-val {
+    font-weight: 800;
+    font-size: 1.5rem;
+    margin-bottom: 4px;
+  }
+  .result-stat-val.green { color: var(--correct); }
+  .result-stat-val.red { color: var(--wrong); }
+  .result-stat-val.blue { color: #7dd3fc; }
+  .result-stat-label { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; }
+
+  .result-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .btn-retry, .btn-home {
+    padding: 13px 26px;
+    border-radius: 50px;
+    font-weight: 700;
+    font-family: inherit;
+    font-size: .95rem;
+    cursor: pointer;
+    border: none;
+    transition: opacity .15s;
+    touch-action: manipulation;
+    min-height: 48px;
+  }
+  .btn-retry { background: var(--gold); color: #0f0e17; }
+  .btn-home { background: var(--surface); color: var(--text); border: 2px solid #2a2640; }
+  .btn-retry:active, .btn-home:active { opacity: .8; }
+
+  .review-title {
+    font-weight: 700;
+    font-size: .82rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .review-list { display: flex; flex-direction: column; gap: 10px; }
+  .review-item {
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 14px 14px;
+    border-left: 3px solid transparent;
+    font-size: .88rem;
+    line-height: 1.45;
+  }
+  .review-item.r-correct { border-color: var(--correct); }
+  .review-item.r-wrong { border-color: var(--wrong); }
+  .review-item .r-q { font-weight: 600; margin-bottom: 6px; }
+  .review-item .r-info { font-size: .8rem; color: var(--muted); }
+  .review-item .r-info .ans { font-weight: 700; color: var(--correct); }
+  .review-item .r-info .your { font-weight: 700; color: var(--wrong); }
+
+  /* ── INSTALL BANNER ── */
+  #install-banner {
+    display: none;
+    position: fixed;
+    bottom: calc(16px + var(--safe-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--surface2);
+    border: 2px solid var(--gold);
+    border-radius: 14px;
+    padding: 14px 18px;
+    width: calc(100% - 32px);
+    max-width: 400px;
+    z-index: 100;
+    gap: 12px;
+    align-items: center;
+    font-size: .88rem;
+    box-shadow: 0 8px 32px rgba(0,0,0,.5);
+  }
+  #install-banner.show { display: flex; }
+  #install-banner span { flex: 1; color: var(--text); }
+  #install-banner span strong { color: var(--gold); }
+  .btn-install {
+    background: var(--gold);
+    color: #0f0e17;
+    border: none;
+    border-radius: 50px;
+    padding: 9px 18px;
+    font-weight: 700;
+    font-family: inherit;
+    font-size: .85rem;
+    cursor: pointer;
+    white-space: nowrap;
+    touch-action: manipulation;
+  }
+  .btn-dismiss {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 4px 6px;
+    touch-action: manipulation;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">Culture<span> Générale</span></div>
+  <div id="header-right">1 932 questions</div>
+</header>
+
+<main>
+
+  <!-- HOME -->
+  <div id="screen-home">
+    <div class="hero">
+      <h1>Testez votre<br><em>culture générale</em></h1>
+      <p>7 chapitres · 1 932 questions · Choisissez un thème et lancez-vous.</p>
+    </div>
+
+    <div>
+      <div class="review-title" style="margin-bottom:10px;">Choisir un chapitre</div>
+      <div class="chapter-grid" id="chapter-grid"></div>
+    </div>
+
+    <div class="controls">
+      <div class="control-group">
+        <label>Nombre de questions</label>
+        <select id="sel-count">
+          <option value="10">10 questions</option>
+          <option value="20" selected>20 questions</option>
+          <option value="40">40 questions</option>
+          <option value="999">Toutes</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label>Mode</label>
+        <select id="sel-mode">
+          <option value="random">Aléatoire</option>
+          <option value="order">Dans l'ordre</option>
+        </select>
+      </div>
+      <button class="btn-start" id="btn-start" disabled>Commencer →</button>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="screen-quiz">
+    <div class="quiz-header">
+      <div class="quiz-meta" id="qz-meta">Q 1 / 20</div>
+      <div class="quiz-progress-wrap">
+        <div class="quiz-progress-bar" id="qz-bar" style="width:0%"></div>
+      </div>
+      <div class="score-live" id="qz-score">0 ✓</div>
+    </div>
+
+    <div class="question-card">
+      <div class="question-num" id="qz-num"></div>
+      <div class="question-text" id="qz-text"></div>
+      <div class="options" id="qz-options"></div>
+    </div>
+
+    <div class="feedback-row">
+      <div class="feedback-msg" id="qz-feedback"></div>
+      <button class="btn-next" id="btn-next">Suivant →</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="screen-results">
+    <div class="result-hero">
+      <div class="result-emoji" id="res-emoji">🎉</div>
+      <div class="result-score" id="res-score">18/20</div>
+      <div class="result-label" id="res-label"></div>
+    </div>
+
+    <div class="result-grid">
+      <div class="result-stat">
+        <div class="result-stat-val green" id="res-correct">0</div>
+        <div class="result-stat-label">Correctes</div>
+      </div>
+      <div class="result-stat">
+        <div class="result-stat-val red" id="res-wrong">0</div>
+        <div class="result-stat-label">Incorrectes</div>
+      </div>
+      <div class="result-stat">
+        <div class="result-stat-val blue" id="res-pct">0%</div>
+        <div class="result-stat-label">Score</div>
+      </div>
+    </div>
+
+    <div class="result-actions">
+      <button class="btn-retry" id="btn-retry">Rejouer ce thème</button>
+      <button class="btn-home" id="btn-home">← Accueil</button>
+    </div>
+
+    <div>
+      <div class="review-title">Revoir les erreurs</div>
+      <div class="review-list" id="review-list"></div>
+    </div>
+  </div>
+
+</main>
+
+<!-- PWA Install Banner -->
+<div id="install-banner">
+  <span>📲 <strong>Installer l'appli</strong> pour y jouer hors-ligne</span>
+  <button class="btn-install" id="btn-install">Installer</button>
+  <button class="btn-dismiss" id="btn-dismiss">✕</button>
+</div>
+
+<script>
+const QUIZ_DATA = [{"name": "Arts, philosophie et littératures", "icon": "🎨", "questions": [{"num": 63, "q": "Qui a fait scandale en 1917 avec son urinoir?", "opts": {"a": "Marcel Duchamp.", "b": "Salvador Dali.", "c": "René Magritte."}, "answer": "a"}, {"num": 14, "q": "Quel musicien célèbre joua devant le mur de Berlin pendant sa démolition?", "opts": {"a": "Mstislav Rostropovitch.", "b": "Sting.", "c": "Alpha Blondy."}, "answer": "a"}, {"num": 158, "q": "Vrai ou faux ? Le dieu Pan est représenté avec des pieds de bouc.", "opts": {"a": "Vrai.", "b": "Faux."}, "answer": "a"}, {"num": 141, "q": "Qui Orphée part-il délivrer des Enfers?", "opts": {"a": "Sa femme.", "b": "Sa mère.", "c": "Sa fille."}, "answer": "a"}, {"num": 129, "q": "Quel monument n'est pas dans la liste officielle des Sept Merveilles du monde?", "opts": {"a": "La pyramide de Khéops.", "b": "L'acropole d'Athènes.", "c": "Le mausolée d'Halicarnasse."}, "answer": "b"}, {"num": 77, "q": "Jeunes filles innocentes, fleurs, dentelles et flou artistique, le style de ce photographe est reconnaissable entre mille, il s'agit de :", "opts": {"a": "Marie Laurencin.", "b": "David Hamilton.", "c": "Helmut Newton."}, "answer": "b"}, {"num": 57, "q": "Oum Kalsoum, la diva égyptienne des années 1940 et 1950, était surnommée :", "opts": {"a": "Le Rossignol.", "b": "La Shéhérazade du bel canto.", "c": "L'Astre d'Orient."}, "answer": "c"}, {"num": 320, "q": "Quel souverain décide que les livres royaux doivent constituer un fonds de bibliothèque à enrichir au fil des règnes, créant ainsi ce qui deviendra la BNF, la Bibliothèque nationale de France?", "opts": {"a": "Louis XIV.", "b": "Louis XI.", "c": "Louis XVI."}, "answer": "b"}, {"num": 49, "q": "Dans la Vallée des Rois, en Égypte, le 4 novembre 1922, l'archéologue britannique Howard Carter fait une découverte d'une incroyable richesse, il s'agit :", "opts": {"a": "De la pierre de Rosette.", "b": "De la sépulture de Toutankhamon.", "c": "Du temple de Ramsès II."}, "answer": "b"}, {"num": 345, "q": "On lui doit les films Jour de fête, Trafic, Mon oncle ou Les Vacances de M. Hulot, il s'agit de :", "opts": {"a": "Henri-Georges Clouzot.", "b": "Jean-Pierre Melville.", "c": "Jacques Tati."}, "answer": "c"}, {"num": 252, "q": "D'où vient le surnom d'Immortels donné aux académiciens?", "opts": {"a": "Du fait qu'ils restent académiciens jusqu'à leur mort.", "b": "De la devise « À l'immortalité » figurant sur le sceau donné à l'Académie par son fondateur.", "c": "C'est une boutade rappelant que seule la langue est immortelle."}, "answer": "b"}, {"num": 19, "q": "Pour peindre les corps entassés qui composent son œuvre, Géricault aurait gardé chez lui des cadavres volés aux morgues des hôpitaux. Quel tableau fait ainsi scandale en 1819?", "opts": {"a": "Les Massacres de Scio.", "b": "Mazeppa.", "c": "Le Radeau de la Méduse."}, "answer": "c"}, {"num": 18, "q": "Le festival de Bayreuth est un festival d'opéra fondé en 1876 par :", "opts": {"a": "Jean-Sébastien Bach.", "b": "Jean-Baptiste Lulli.", "c": "Richard Wagner."}, "answer": "c"}, {"num": 126, "q": "Quelle est la particularité du cheval Pégase?", "opts": {"a": "Il est rapide comme l'éclair.", "b": "Il ne se laisse monter par personne.", "c": "Il est ailé."}, "answer": "c"}, {"num": 135, "q": "Quel don funeste possédait Midas?", "opts": {"a": "Il était si beau que tout le monde tombait amoureux de lui.", "b": "Il changeait tout ce qu'il touchait en or.", "c": "Il buvait sans jamais être saoul ni pouvoir étancher sa soif."}, "answer": "b"}, {"num": 297, "q": "Frida Kahlo et Diego Rivera, couple dont l'histoire est retracée dans le film Frida, sont deux peintres :", "opts": {"a": "Brésiliens.", "b": "Mexicains.", "c": "Portoricains."}, "answer": "b"}, {"num": 351, "q": "Qui pense que : « Ce que l'on conçoit bien s'énonce clairement, et les mots pour le dire arrivent aisément » ?", "opts": {"a": "Alphonse de Lamartine.", "b": "Nicolas Boileau.", "c": "Jacques Bénigne Bossuet."}, "answer": "b"}, {"num": 16, "q": "Il a réalisé Le Dernier Tango à Paris, Novecento, Le Dernier Empereur et Un thé au Sahara, il s'agit de :", "opts": {"a": "Bernardo Bertolucci.", "b": "Maurice Pialat.", "c": "Jacques Rivette."}, "answer": "a"}, {"num": 329, "q": "Qui est l'auteur de ces vers célèbres : « Les sanglots longs des violons de l'automne / Blessent mon cœur d'une langueur monotone »?", "opts": {"a": "Paul Verlaine.", "b": "Arthur Rimbaud.", "c": "Charles Baudelaire."}, "answer": "a"}, {"num": 115, "q": "Que garde le monstrueux chien Cerbère?", "opts": {"a": "Le paradis.", "b": "Les portes des Enfers.", "c": "Les jardins de Nabuchodonosor."}, "answer": "b"}, {"num": 249, "q": "À l'origine de la création de l'Académie française se trouve :", "opts": {"a": "Napoléon Ier.", "b": "Louis XIV.", "c": "Richelieu."}, "answer": "c"}, {"num": 127, "q": "Qu'a donné aux hommes Prométhée pour mériter le châtiment de Zeus?", "opts": {"a": "L'espoir.", "b": "Le feu.", "c": "L'amour."}, "answer": "b"}, {"num": 266, "q": "Qui a écrit Anna Karénine?", "opts": {"a": "Fedor Dostoïevski.", "b": "Léon Tolstoï.", "c": "Maxime Gorki."}, "answer": "b"}, {"num": 344, "q": "« Le cœur a ses raisons que la raison ne connaît pas » est une pensée de :", "opts": {"a": "Blaise Pascal.", "b": "René Descartes.", "c": "Pierre Corneille."}, "answer": "a"}, {"num": 5, "q": "Témoignage intemporel de la guerre, Guernica est l'œuvre de :", "opts": {"a": "Pablo Picasso.", "b": "Vincent Van Gogh.", "c": "Jackson Pollock."}, "answer": "a"}, {"num": 89, "q": "« Un matin, l'un de nous manquant de noir, se servit de bleu : l'impressionnisme était né. » La définition est limpide, à qui la doit-on?", "opts": {"a": "André Breton.", "b": "Auguste Renoir.", "c": "Pablo Picasso."}, "answer": "b"}, {"num": 195, "q": "Qui pense que « le rire est le propre de l'homme »?", "opts": {"a": "Molière.", "b": "La Fontaine.", "c": "Rabelais."}, "answer": "c"}, {"num": 85, "q": "Pierre et le loup est un conte musical pour enfants que l'on doit à :", "opts": {"a": "Wolfgang Amadeus Mozart.", "b": "Sergueï Prokofiev.", "c": "Jean-Baptiste Lully."}, "answer": "b"}, {"num": 125, "q": "Les dieux de la mythologie gréco-romaine ont coutume de se retrouver sur :", "opts": {"a": "Le mont Sinaï.", "b": "Le mont Gerbier-de-Jonc.", "c": "Le mont Olympe."}, "answer": "c"}, {"num": 193, "q": "Qui confiait que : « On peut rire de tout mais pas avec n'importe qui »?", "opts": {"a": "Pierre Desproges.", "b": "Coluche.", "c": "Thierry Le Luron."}, "answer": "a"}, {"num": 228, "q": "Parmi ces grands classiques du cinéma, lequel n'a pas été primé à Cannes?", "opts": {"a": "La Dolce Vita de Federico Fellini.", "b": "Les Parapluies de Cherbourg de Jacques Demy.", "c": "Autant en emporte le vent de Victor Fleming."}, "answer": "c"}, {"num": 54, "q": "Pour transcrire la musique, les pays anglo-saxons n'utilisent pas de notes mais :", "opts": {"a": "Des chiffres.", "b": "Des lettres de l'alphabet.", "c": "Des figures géométriques."}, "answer": "b"}, {"num": 217, "q": "À l'origine d'une nouvelle technique romanesque basée sur l'introspection, il est l'auteur d'À la recherche du temps perdu, il s'agit de :", "opts": {"a": "Victor Hugo.", "b": "Marcel Proust.", "c": "Patrick Modiano."}, "answer": "b"}, {"num": 199, "q": "Qui pense que : « L'intérêt parle toutes sortes de langues, et joue toutes sortes de personnages, même celui du désintéressé » ?", "opts": {"a": "François de La Rochefoucauld.", "b": "Albert Camus.", "c": "Pierre Grognet."}, "answer": "a"}, {"num": 352, "q": "L'interprète inoubliable de Lola-Lola dans le film L'Ange bleu de Joseph von Sternberg est :", "opts": {"a": "Ava Gardner.", "b": "Lauren Bacall.", "c": "Marlene Dietrich."}, "answer": "c"}, {"num": 151, "q": "Thor est le dieu du Tonnerre :", "opts": {"a": "Scandinave.", "b": "Celte.", "c": "Arménien."}, "answer": "a"}, {"num": 26, "q": "Quelle déesse Sandro Botticelli représente-t-il sortant des eaux?", "opts": {"a": "Vénus.", "b": "Diane.", "c": "Minerve."}, "answer": "a"}, {"num": 273, "q": "Parmi les trois mousquetaires d'Alexandre Dumas, lequel est connu pour être un Gascon courageux et rusé?", "opts": {"a": "D'Artagnan.", "b": "Porthos.", "c": "Aramis."}, "answer": "a"}]}, {"name": "Économie et mondialisation", "icon": "💰", "questions": [{"num": 152, "q": "En septembre 2007, quel objet mis aux enchères en ligne a rapidement atteint une dizaine de millions d'euros avant d'être retiré de la vente?", "opts": {"a": "Le soutien-gorge de Madona.", "b": "La statue de la Liberté.", "c": "La Belgique."}, "answer": "c"}, {"num": 34, "q": "Combien la France compte-t-elle d'eurodéputés (depuis 2024)?", "opts": {"a": "72.", "b": "79.", "c": "81."}, "answer": "c"}, {"num": 105, "q": "En France, il se crée chaque année :", "opts": {"a": "50 000 entreprises.", "b": "100 000 entreprises.", "c": "200 000 entreprises."}, "answer": "c"}, {"num": 22, "q": "Helsinki est la capitale de :", "opts": {"a": "La Suède.", "b": "La Bulgarie.", "c": "La Finlande."}, "answer": "c"}, {"num": 156, "q": "Au Moyen Âge, le pays d'Europe qui a le monopole du commerce des épices est :", "opts": {"a": "La France.", "b": "L'Italie.", "c": "Le Portugal."}, "answer": "b"}, {"num": 80, "q": "Les PMA sont :", "opts": {"a": "Les producteurs maraîchers d'avenir.", "b": "Les pays les moins avancés.", "c": "Les ponts maritimes auxiliaires."}, "answer": "b"}, {"num": 178, "q": "La plus ancienne place boursière est celle de :", "opts": {"a": "New York.", "b": "Londres.", "c": "Paris."}, "answer": "b"}, {"num": 176, "q": "Faire marcher la « planche à billets », cela veut dire :", "opts": {"a": "Autoriser massivement les crédits.", "b": "Encourager les placements.", "c": "Que la Banque de France avance de l'argent au gouvernement."}, "answer": "c"}, {"num": 101, "q": "Le sous-emploi désigne selon l'INSEE :", "opts": {"a": "Les personnes qui occupent un emploi ne correspondant pas à leur niveau de compétence.", "b": "Les salariés à temps partiel qui souhaiteraient travailler plus.", "c": "Les travailleurs illégalement payés en dessous du SMIC."}, "answer": "b"}, {"num": 162, "q": "La flexibilité d'une entreprise, c'est sa capacité à :", "opts": {"a": "S'adapter à la productivité exigée.", "b": "S'adapter à son environnement économique.", "c": "Faire travailler ses employés en horaires décalés."}, "answer": "b"}, {"num": 52, "q": "L'Union européenne passe de 12 à 15 en :", "opts": {"a": "1986.", "b": "1992.", "c": "1995."}, "answer": "c"}, {"num": 19, "q": "Vilnius est la capitale de :", "opts": {"a": "La Lituanie.", "b": "L'Estonie.", "c": "La Bulgarie."}, "answer": "a"}, {"num": 13, "q": "L'espace Schengen couvre (depuis l'adhésion de la Croatie en 2023) :", "opts": {"a": "25 États de l'Union européenne.", "b": "25 États membres de l'UE (plus 4 pays tiers).", "c": "27 États de l'Union européenne."}, "answer": "b"}, {"num": 62, "q": "Combien dénombre-t-on de PMA?", "opts": {"a": "30.", "b": "50.", "c": "80."}, "answer": "b"}, {"num": 79, "q": "La guerre du Biafra, qui a provoqué une effroyable famine et tué 1 million de personnes en 1967 et 1969, a entraîné la création d'une ONG, c'est :", "opts": {"a": "Médecins sans frontières.", "b": "Action contre la faim.", "c": "UNICEF."}, "answer": "a"}, {"num": 182, "q": "Le colbertisme est une théorie protectionniste qui :", "opts": {"a": "Soutient la colonisation et le commerce maritime.", "b": "Réclame la décolonisation.", "c": "Préfère supprimer les barrières douanières."}, "answer": "a"}, {"num": 63, "q": "En 1985, quel chanteur rock organise un gigantesque concert, Live Aide, contre la famine en Éthiopie?", "opts": {"a": "Daniel Balavoine.", "b": "Bob Geldof.", "c": "Sting."}, "answer": "b"}, {"num": 28, "q": "Vrai ou faux? Le serpent monétaire européen, en vigueur de 1972 à 1978, limitait les fluctuations de taux de change entre les pays membres.", "opts": {"a": "Vrai.", "b": "Faux."}, "answer": "a"}, {"num": 106, "q": "Selon l'INSEE, combien d'entreprises cessent leur activité au bout de trois ans?", "opts": {"a": "10 %.", "b": "30 %.", "c": "50 %."}, "answer": "b"}, {"num": 76, "q": "L'ORD est :", "opts": {"a": "Le sigle anglais de l'OMC.", "b": "L'organe de justice de l'OMC.", "c": "L'ancien sigle de l'OMC."}, "answer": "b"}, {"num": 128, "q": "En 1760, notre consommation moyenne d'eau n'était que de :", "opts": {"a": "80 litres par jour.", "b": "50 litres par jour.", "c": "20 litres par jour."}, "answer": "c"}, {"num": 102, "q": "40 % des réserves mondiales d'uranium sont en :", "opts": {"a": "Australie.", "b": "Nouvelle-Zélande.", "c": "Afrique."}, "answer": "a"}, {"num": 44, "q": "Les pays de la zone euro sont au nombre de :", "opts": {"a": "19.", "b": "21.", "c": "27."}, "answer": "b"}, {"num": 103, "q": "Le quart des réserves mondiales de nickel se trouve en :", "opts": {"a": "Nouvelle-Calédonie.", "b": "Gabon.", "c": "Papouasie."}, "answer": "a"}, {"num": 98, "q": "Le FSM est le :", "opts": {"a": "Front scientifique monétaire.", "b": "Forum social mondial.", "c": "Fonds social majoré."}, "answer": "b"}, {"num": 73, "q": "Le 16 juin 1999 est né :", "opts": {"a": "Le 3 milliardième humain de la planète.", "b": "Le 5 milliardième humain de la planète.", "c": "Le 6 milliardième humain de la planète."}, "answer": "c"}, {"num": 46, "q": "La Slovénie, Chypre et Malte font-elles partie de la zone euro?", "opts": {"a": "Oui.", "b": "Non."}, "answer": "a"}, {"num": 151, "q": "Leader mondial des enchères en ligne, e-Bay a été créé par :", "opts": {"a": "Un Américain d'origine française.", "b": "Un Suisse d'origine arménienne.", "c": "Un Français d'origine américaine."}, "answer": "a"}, {"num": 67, "q": "La politique de non-alignement des pays du tiers-monde a vu le jour en :", "opts": {"a": "1945.", "b": "1955.", "c": "1965."}, "answer": "b"}, {"num": 160, "q": "Le rapport entre les actifs et la population totale est appelé :", "opts": {"a": "Densité.", "b": "Taux d'activité.", "c": "Chiffre du chômage."}, "answer": "b"}, {"num": 130, "q": "Le PIB est :", "opts": {"a": "La richesse créée dans l'année sur le territoire national.", "b": "La valeur des biens et des services acquis par l'activité économique nationale sur une année."}, "answer": "a"}, {"num": 164, "q": "La TIPP est une taxe sur :", "opts": {"a": "L'essence.", "b": "Les marchés boursiers.", "c": "Les valeurs mobilières."}, "answer": "a"}, {"num": 74, "q": "Le GATT est :", "opts": {"a": "L'ancêtre de l'OMC, l'Organisation mondiale du commerce.", "b": "Le sigle de la plus grosse compagnie de pétrole mondiale.", "c": "La Bourse chinoise."}, "answer": "a"}, {"num": 89, "q": "Créée en 1945, la Banque internationale pour la reconstruction et le développement est aujourd'hui connue sous le nom de :", "opts": {"a": "Banque mondiale.", "b": "Banque du développement.", "c": "Banque centrale."}, "answer": "a"}, {"num": 16, "q": "Maastricht se trouve :", "opts": {"a": "En Belgique.", "b": "Au Luxembourg.", "c": "Aux Pays-Bas."}, "answer": "c"}, {"num": 171, "q": "Les indemnités exagérées que s'octroient les dirigeants d'entreprise à leur départ sont appelées :", "opts": {"a": "Golden Gate.", "b": "Parachute doré.", "c": "Hiden Contribution."}, "answer": "b"}, {"num": 10, "q": "L'accord de Schengen, qui supprime progressivement les contrôles aux frontières communes des pays de la Communauté européenne, a été signé en :", "opts": {"a": "1980.", "b": "1985.", "c": "1990."}, "answer": "b"}]}, {"name": "Histoire et géographie", "icon": "🌍", "questions": [{"num": 454, "q": "La révolution des Œillets a eu lieu en 1974 :", "opts": {"a": "Au Portugal.", "b": "En Géorgie.", "c": "En Irlande."}, "answer": "a"}, {"num": 181, "q": "Le célèbre téléphone rouge, qui en fait était un télex, reliait :", "opts": {"a": "L'Élysée à la Maison-Blanche.", "b": "L'Élysée au Kremlin.", "c": "La Maison-Blanche au Kremlin."}, "answer": "c"}, {"num": 230, "q": "Quel pays est surnommé la « fille aînée de l'Église »?", "opts": {"a": "L'Italie.", "b": "L'Espagne.", "c": "La France."}, "answer": "c"}, {"num": 150, "q": "Le père de la déstalinisation est :", "opts": {"a": "Leonid Brejnev.", "b": "Andreï Gromyko.", "c": "Nikita Khrouchtchev."}, "answer": "c"}, {"num": 37, "q": "Épaulé par Richelieu, Louis XIII participe à :", "opts": {"a": "La guerre de Neuf Ans.", "b": "La guerre de Trente Ans.", "c": "La guerre de Cent Ans."}, "answer": "b"}, {"num": 118, "q": "L'époque moderne démarre :", "opts": {"a": "À la Révolution française.", "b": "À la découverte de l'Amérique.", "c": "Au premier pas sur la Lune."}, "answer": "b"}, {"num": 407, "q": "En France, le service militaire a été supprimé en :", "opts": {"a": "1987.", "b": "1992.", "c": "1997."}, "answer": "c"}, {"num": 373, "q": "Le tremblement de terre qui a détruit la ville de San Francisco et fait au moins 1000 morts a eu lieu en :", "opts": {"a": "1896.", "b": "1906.", "c": "1926."}, "answer": "b"}, {"num": 227, "q": "L'assemblée des cardinaux chargée d'élire un pape s'appelle :", "opts": {"a": "Conclave.", "b": "Concile.", "c": "Concordat."}, "answer": "a"}, {"num": 367, "q": "L'Empire du Milieu est l'autre nom :", "opts": {"a": "Du Japon.", "b": "De la Corée.", "c": "De la Chine."}, "answer": "c"}, {"num": 80, "q": "Les Hollandais, les Anglais et les Prussiens battent Napoléon à Waterloo en :", "opts": {"a": "1802.", "b": "1809.", "c": "1815."}, "answer": "c"}, {"num": 148, "q": "Le canal de Suez se trouve en :", "opts": {"a": "Jordanie.", "b": "Syrie.", "c": "Égypte."}, "answer": "c"}, {"num": 78, "q": "La Marseillaise s'appelle ainsi car :", "opts": {"a": "Son compositeur était de Marseille.", "b": "Elle a été composée à Marseille.", "c": "Les fédérés marseillais la chantaient lors de l'insurrection du palais des Tuileries en 1792."}, "answer": "c"}, {"num": 138, "q": "Le Grand Timonier est :", "opts": {"a": "Mao Zedong.", "b": "Karl Marx.", "c": "Benito Mussolini."}, "answer": "a"}, {"num": 421, "q": "La guerre du Kippour a eu lieu en :", "opts": {"a": "1967.", "b": "1973.", "c": "1982."}, "answer": "b"}, {"num": 321, "q": "Combien l'Égypte a-t-elle eu de pharaons?", "opts": {"a": "12.", "b": "51.", "c": "207."}, "answer": "c"}, {"num": 308, "q": "Formose est aussi appelée :", "opts": {"a": "Macao.", "b": "Taïwan.", "c": "Shanghai."}, "answer": "b"}, {"num": 147, "q": "Josip Broz est mieux connu sous le nom de :", "opts": {"a": "Lula.", "b": "Tito.", "c": "Franco."}, "answer": "b"}, {"num": 422, "q": "Qui a succédé à Yasser Arafat à la tête de l'OLP et à la présidence de l'Autorité palestinienne?", "opts": {"a": "Mahmoud Abbas.", "b": "Benyamin Netanyahou.", "c": "Yitzhak Rabin."}, "answer": "a"}, {"num": 334, "q": "Que voit-on au centre du drapeau égyptien?", "opts": {"a": "Un sphinx.", "b": "Une pyramide.", "c": "Un aigle doré."}, "answer": "c"}, {"num": 246, "q": "La mutinerie des marins du plus puissant cuirassé de la flotte russe, le Potemkine, a eu lieu en :", "opts": {"a": "1905.", "b": "1915.", "c": "1925."}, "answer": "a"}, {"num": 333, "q": "La plus haute montagne du monde mesurant 8 844 mètres est :", "opts": {"a": "L'Everest.", "b": "L'Annapurna.", "c": "Le Mont Fuji."}, "answer": "a"}, {"num": 207, "q": "En 2005, Ariel Sharon crée un nouveau parti centriste appelé :", "opts": {"a": "Parti travailliste.", "b": "Kadima.", "c": "Likoud."}, "answer": "b"}, {"num": 122, "q": "L'époque contemporaine de notre histoire démarre :", "opts": {"a": "À la Révolution française.", "b": "À la Ire République.", "c": "Au XXe siècle."}, "answer": "a"}, {"num": 77, "q": "Claude Joseph Rouget de Lisle est célèbre pour avoir :", "opts": {"a": "Arrêté Louis XVI à Varennes tandis qu'il s'enfuyait.", "b": "Mis en place le Comité de salut public.", "c": "Composé La Marseillaise."}, "answer": "c"}, {"num": 51, "q": "La dynastie des Habsbourg était aussi appelée :", "opts": {"a": "Maison d'Autriche.", "b": "Duché d'Allemagne.", "c": "Empire austro-hongrois."}, "answer": "a"}, {"num": 28, "q": "La guerre de Cent Ans s'est déroulée :", "opts": {"a": "Au XIIIe siècle.", "b": "Au XIVe siècle.", "c": "Au XVIe siècle."}, "answer": "b"}, {"num": 62, "q": "Pour porter bonheur aux dames de la cour, quel roi décida de leur offrir au 1er mai de chaque année un brin de muguet?", "opts": {"a": "Charles IX.", "b": "Louis XIV.", "c": "François Ier."}, "answer": "a"}, {"num": 85, "q": "Louis Napoléon Bonaparte n'est autre que :", "opts": {"a": "Napoléon Ier.", "b": "Le fils de Napoléon Ier.", "c": "Le neveu de Napoléon Ier."}, "answer": "c"}, {"num": 357, "q": "La superficie de la France est de :", "opts": {"a": "200 000 kilomètres carrés.", "b": "500 000 kilomètres carrés.", "c": "800 000 kilomètres carrés."}, "answer": "b"}, {"num": 88, "q": "Anarchiste, elle participe à la Commune de Paris en 1871. Elle sera déportée sept ans à Nouméa, son nom est :", "opts": {"a": "Louise Michel.", "b": "Simone de Beauvoir.", "c": "Virginia Woolf."}, "answer": "a"}, {"num": 447, "q": "Les partisans de l'Algérie française fondent une organisation terroriste appelée OAS pour :", "opts": {"a": "Organisme antisoumission.", "b": "Organisation de l'armée secrète.", "c": "Otages algériens non soumis."}, "answer": "b"}, {"num": 386, "q": "Rubis, Saphir, Casablanca, Émeraude, Améthyste et Perle sont :", "opts": {"a": "Les noms de code des interventions américaines au Moyen-Orient.", "b": "Les noms des dossiers secrets liés aux affaires d'espionnage en temps de guerre.", "c": "Des sous-marins nucléaires français."}, "answer": "c"}]}, {"name": "Société et justice", "icon": "⚖️", "questions": [{"num": 232, "q": "En France, les hommes se marient en moyenne à :", "opts": {"a": "25 ans.", "b": "31 ans.", "c": "35 ans."}, "answer": "b"}, {"num": 328, "q": "Pour naviguer sur Internet, nous utilisons l'invention de Tim Berners-Lee : le http, qui signifie :", "opts": {"a": "Hors toute portée perdue.", "b": "Hyper text transfer protocol.", "c": "High time transfer part."}, "answer": "b"}, {"num": 36, "q": "Les écoles élémentaires relèvent de la compétence :", "opts": {"a": "De la commune.", "b": "De la Région.", "c": "Du département."}, "answer": "a"}, {"num": 212, "q": "Vrai ou faux? Une ONG est forcément une association à but lucratif.", "opts": {"a": "Vrai.", "b": "Faux."}, "answer": "b"}, {"num": 210, "q": "Les anneaux des jeux Olympiques représentent :", "opts": {"a": "L'abolition des chaînes en tout genre.", "b": "Les premiers esclaves jetés en pâture dans les arènes.", "c": "Les cinq continents de l'olympisme."}, "answer": "c"}, {"num": 290, "q": "Qui a exclu les femmes des jeux Olympiques en déclarant : « Une olympiade femelle serait impratique, inintéressante, inesthétique et incorrecte »?", "opts": {"a": "Jules Ferry.", "b": "Léon Blum.", "c": "Pierre de Coubertin."}, "answer": "c"}, {"num": 138, "q": "Quel est le fruit le plus consommé en France?", "opts": {"a": "La pomme.", "b": "La banane.", "c": "L'orange."}, "answer": "a"}, {"num": 7, "q": "Combien de candidats s'étaient présentés à cette première édition du bac?", "opts": {"a": "31.", "b": "131.", "c": "1031."}, "answer": "a"}, {"num": 65, "q": "La peste est véhiculée par quel animal?", "opts": {"a": "Le rat.", "b": "Le pigeon.", "c": "Le renard."}, "answer": "a"}, {"num": 147, "q": "Le sirop d'érable est fait à partir :", "opts": {"a": "Des fruits de l'érable.", "b": "De la sève de l'érable.", "c": "Des racines de l'érable."}, "answer": "b"}, {"num": 187, "q": "Vrai ou faux? Les antibiotiques n'ont aucun effet sur les virus.", "opts": {"a": "Vrai.", "b": "Faux."}, "answer": "a"}, {"num": 163, "q": "Une maladie nosocomiale se contracte :", "opts": {"a": "Par un coup de froid.", "b": "Lors d'un séjour à l'hôpital.", "c": "Par les sinus."}, "answer": "b"}, {"num": 239, "q": "La consommation moyenne d'une douche de quatre minutes est :", "opts": {"a": "40 litres.", "b": "60 litres.", "c": "100 litres."}, "answer": "b"}, {"num": 87, "q": "Lorsque l'on éternue, on projette nos microbes à une vitesse de :", "opts": {"a": "50 kilomètres/heure.", "b": "100 kilomètres/heure.", "c": "150 kilomètres/heure."}, "answer": "c"}, {"num": 250, "q": "Quand le Père Noël a-t-il fait son apparition en France?", "opts": {"a": "Au Moyen Âge.", "b": "Au début du XIXe siècle.", "c": "Pendant la Première Guerre mondiale."}, "answer": "c"}, {"num": 3, "q": "Le nu est au cœur du succès du magazine Play Boy. Qui pose sur la première couverture?", "opts": {"a": "Marilyn Monroe.", "b": "Jayne Mansfield.", "c": "Ava Gardner."}, "answer": "a"}, {"num": 145, "q": "Découverte par un chimiste français dans le petit village de Javel, l'eau du même nom a d'abord été connue pour ses propriétés :", "opts": {"a": "Désodorisantes.", "b": "Blanchissantes.", "c": "Désinfectantes."}, "answer": "b"}, {"num": 274, "q": "Très chaud, très confortable et très cher, le cachemire est une laine coupée sur le dos (ou le torse) des :", "opts": {"a": "Chèvres.", "b": "Chameaux.", "c": "Brebis."}, "answer": "a"}, {"num": 98, "q": "En buvant une tasse de café, on absorbe en moyenne 150 mg de caféine. En buvant une tasse de thé, on assimile :", "opts": {"a": "40 milligrammes de caféine.", "b": "150 milligrammes de caféine.", "c": "300 milligrammes de caféine."}, "answer": "a"}, {"num": 85, "q": "Platon, Bouddha, Churchill et Napoléon étaient des adeptes de la sieste. Quelle est la durée de la sieste idéale ?", "opts": {"a": "Dix minutes.", "b": "Vingt minutes.", "c": "Quarante minutes."}, "answer": "b"}, {"num": 205, "q": "Le nombre des esclaves dans le monde aujourd'hui est :", "opts": {"a": "Inférieur à ce qu'il était au temps où l'esclavage était légal.", "b": "Égal à ce qu'il était du temps de l'esclavage légalisé.", "c": "Supérieur à ce qu'il était au cours des vingt siècles précédents."}, "answer": "c"}, {"num": 89, "q": "Il est recommandé de manger cinq fruits et légumes par jour, ce qui représente :", "opts": {"a": "200 grammes.", "b": "400 grammes.", "c": "600 grammes."}, "answer": "b"}, {"num": 334, "q": "Nous vivons actuellement sous le calendrier :", "opts": {"a": "Grégorien.", "b": "Républicain.", "c": "Julien."}, "answer": "a"}, {"num": 109, "q": "La vitamine C est fragile. Une fois cueillis, les légumes verts la perdent au rythme de :", "opts": {"a": "2 % par jour.", "b": "5 % par jour.", "c": "10 % par jour."}, "answer": "c"}, {"num": 165, "q": "La première cause d'infection alimentaire en France est :", "opts": {"a": "La légionellose.", "b": "La salmonellose.", "c": "La listériose."}, "answer": "b"}, {"num": 59, "q": "Le groupe Bolloré a démarré ses activités dans :", "opts": {"a": "Le bâtiment.", "b": "Le papier.", "c": "La couture."}, "answer": "b"}, {"num": 170, "q": "BCG signifie :", "opts": {"a": "Bicêtre Cremlin en guerre contre la tuberculose.", "b": "Boîte contre les gonostases.", "c": "Bacille de Calmette et Guérin."}, "answer": "c"}, {"num": 178, "q": "Une maladie orpheline est une maladie :", "opts": {"a": "Qui rend stérile.", "b": "Totalement inconnue.", "c": "Rare."}, "answer": "c"}, {"num": 199, "q": "Les allocations familiales ont vu le jour en :", "opts": {"a": "1932.", "b": "1936.", "c": "1945."}, "answer": "a"}, {"num": 11, "q": "Le collège unique a été institué par :", "opts": {"a": "Jean Zay.", "b": "René Haby.", "c": "Alain Peyrefitte."}, "answer": "b"}, {"num": 268, "q": "S'ils pouvaient choisir leur mode de transport, les Français utiliseraient en priorité :", "opts": {"a": "La voiture.", "b": "La marche.", "c": "Le vélo."}, "answer": "a"}, {"num": 329, "q": "Chaque jour, dans le monde, nous envoyons :", "opts": {"a": "39,7 millions de mails.", "b": "39,7 milliards de mails.", "c": "397 milliards de mails."}, "answer": "c"}, {"num": 2, "q": "Qui dirigea le journal Libération jusqu'en 1973?", "opts": {"a": "Jean-Paul Sartre.", "b": "Serge July.", "c": "Hubert Beuve-Méry."}, "answer": "a"}, {"num": 291, "q": "Parmi ces inventions, laquelle n'est pas due à une femme?", "opts": {"a": "Le Tupperware.", "b": "La poubelle à pédale.", "c": "Le soutien-gorge."}, "answer": "a"}]}, {"name": "Politique et institutions françaises", "icon": "🏛️", "questions": [{"num": 67, "q": "Le médiateur de la République est nommé par :", "opts": {"a": "Le président du Conseil de la magistrature.", "b": "Le président de la République.", "c": "Le Premier ministre."}, "answer": "b"}, {"num": 265, "q": "En France, la première cohabitation a eu lieu en :", "opts": {"a": "1981.", "b": "1986.", "c": "1992."}, "answer": "b"}, {"num": 24, "q": "Pierre Laurent est l'actuel secrétaire national du PC. Quel homme a fait les grandes heures de la télé grâce à ses prises de bec avec Jean-Pierre Elkabbach?", "opts": {"a": "Georges Marchais.", "b": "Daniel Cohn-Bendit.", "c": "Waldeck Rochet."}, "answer": "a"}, {"num": 25, "q": "Henri Krasucki a été pendant dix ans à la tête :", "opts": {"a": "De la CGT.", "b": "Du PS.", "c": "De la CFDT."}, "answer": "a"}, {"num": 134, "q": "En France, le pourcentage des homicides élucidés est de :", "opts": {"a": "22 %.", "b": "53 %.", "c": "87 %."}, "answer": "c"}, {"num": 229, "q": "En cas de défection du président de la République, l'intérim est assuré par :", "opts": {"a": "Le président du Sénat.", "b": "Le Premier ministre.", "c": "Le président du Conseil constitutionnel."}, "answer": "a"}, {"num": 20, "q": "Le syndicat à l'origine de la fête du Travail du 1er mai est :", "opts": {"a": "La CGT.", "b": "Le MEDEF.", "c": "La CFDT."}, "answer": "a"}, {"num": 214, "q": "Les députés sont au nombre de :", "opts": {"a": "377.", "b": "477.", "c": "577."}, "answer": "c"}, {"num": 148, "q": "Vrai ou faux ? Pour être préfet, il faut avoir fait l'ENA.", "opts": {"a": "Vrai.", "b": "Faux."}, "answer": "b"}, {"num": 216, "q": "Un groupe politique est constitué d'au moins :", "opts": {"a": "15 députés.", "b": "25 députés.", "c": "35 députés."}, "answer": "c"}, {"num": 257, "q": "L'arme que constitue le 49-3 peut être contrée :", "opts": {"a": "Par le dépôt d'une motion de censure contre le gouvernement.", "b": "Par un vote à l'Assemblée nationale.", "c": "Par le veto du président."}, "answer": "a"}, {"num": 182, "q": "L'actuel découpage en départements remonte à :", "opts": {"a": "1789.", "b": "1800.", "c": "1982."}, "answer": "a"}, {"num": 152, "q": "La France est divisée en (depuis la réforme de 2016) :", "opts": {"a": "13 régions métropolitaines.", "b": "18 régions au total.", "c": "22 régions métropolitaines."}, "answer": "b"}, {"num": 46, "q": "Qui dirige l'administration?", "opts": {"a": "Le Premier ministre.", "b": "Chaque préfet.", "c": "Le président de la République."}, "answer": "a"}, {"num": 74, "q": "La HALDE a en charge :", "opts": {"a": "Les opérations de Bourse.", "b": "Les discriminations.", "c": "Le planning familial."}, "answer": "b"}, {"num": 147, "q": "Les préfets sont :", "opts": {"a": "Nommés par le président de la République.", "b": "Désignés par le ministre de la Justice.", "c": "Élus par l'ensemble des maires de la région."}, "answer": "a"}, {"num": 245, "q": "Une proposition de loi ne peut être présentée que par :", "opts": {"a": "Le gouvernement.", "b": "Un groupe de citoyens recueillant au moins 20 000 signatures.", "c": "Un groupe de députés ou de sénateurs."}, "answer": "c"}, {"num": 118, "q": "La loi du 9 décembre 1905 institue :", "opts": {"a": "L'interdiction de l'esclavage.", "b": "L'interdiction du travail des enfants.", "c": "La séparation de l'Église et de l'État."}, "answer": "c"}, {"num": 59, "q": "Qui a la charge de surveiller la bonne gestion des finances publiques?", "opts": {"a": "Le Conseil constitutionnel.", "b": "Le Premier ministre.", "c": "La Cour des comptes."}, "answer": "c"}, {"num": 150, "q": "Combien y a-t-il de préfets?", "opts": {"a": "21.", "b": "25.", "c": "100."}, "answer": "c"}, {"num": 213, "q": "Les députés sont élus au suffrage universel direct pour :", "opts": {"a": "Cinq ans.", "b": "Sept ans.", "c": "Dix ans."}, "answer": "a"}, {"num": 192, "q": "Vrai ou faux? Les départements d'outre-mer n'appartiennent à aucune Région.", "opts": {"a": "Vrai.", "b": "Faux."}, "answer": "b"}, {"num": 56, "q": "La « valise diplomatique » signifie :", "opts": {"a": "Qu'ils peuvent voyager gratuitement.", "b": "Un service postal protégé qui assure le secret de la correspondance.", "c": "Qu'ils ne font jamais leurs bagages."}, "answer": "b"}, {"num": 87, "q": "Vrai ou faux? Pour faire appel au tribunal administratif, le recours à un avocat est nécessaire.", "opts": {"a": "Vrai.", "b": "Faux."}, "answer": "a"}, {"num": 112, "q": "Pendant la durée du jugement, les jurés :", "opts": {"a": "Sont indemnisés forfaitairement.", "b": "Ne sont pas indemnisés.", "c": "Sont indemnisés en proportion de leurs revenus."}, "answer": "a"}, {"num": 180, "q": "En dehors de l'Île-de-France, la Région la plus peuplée (depuis la réforme de 2016) est :", "opts": {"a": "Auvergne-Rhône-Alpes.", "b": "Provence-Alpes-Côte d'Azur.", "c": "Nouvelle-Aquitaine."}, "answer": "a"}, {"num": 122, "q": "De quoi s'occupe l'ANDRA?", "opts": {"a": "De la conservation du sperme et des ovules humains.", "b": "De la gestion des déchets radioactifs.", "c": "De la collecte du sang."}, "answer": "b"}, {"num": 246, "q": "Les trois couleurs bleu-blanc-rouge du drapeau français ont pour origine :", "opts": {"a": "Les trois couleurs du drapeau néerlandais reprises à l'envers.", "b": "Le blanc de la royauté et le bleu et le rouge de la ville de Paris.", "c": "Le blanc de la pureté, le bleu du ciel et le rouge du sang de la Révolution."}, "answer": "b"}, {"num": 105, "q": "Les juges des tribunaux de commerce sont :", "opts": {"a": "Des magistrats professionnels.", "b": "Des huissiers de justice.", "c": "Élus par leurs pairs et exercent à titre bénévole."}, "answer": "c"}, {"num": 185, "q": "Une association de communes qui gèrent ensemble un équipement ou un service est :", "opts": {"a": "Un syndicat mixte fermé.", "b": "Un SIVU.", "c": "Un SIVOM."}, "answer": "b"}]}, {"name": "Sciences et environnement", "icon": "🔬", "questions": [{"num": 35, "q": "Quel ingénieur français fut l'un des précurseurs de l'aviation en réalisant une machine volante baptisée « avion »?", "opts": {"a": "Clément Ader.", "b": "Roland Garros.", "c": "Louis Blériot."}, "answer": "a"}, {"num": 63, "q": "L'inventeur du phonographe en 1877 est :", "opts": {"a": "Thomas Edison.", "b": "Guglielmo Marconi.", "c": "Graham Bell."}, "answer": "a"}, {"num": 20, "q": "Le nanomètre est une unité de mesure qui représente :", "opts": {"a": "Le millième du mètre.", "b": "Le cent millionième du mètre.", "c": "Le milliardième du mètre."}, "answer": "c"}, {"num": 7, "q": "La route des Indes par le cap de Bonne-Espérance est découverte en 1497 par :", "opts": {"a": "Vasco de Gama.", "b": "Christophe Colomb.", "c": "Henri le Navigateur."}, "answer": "a"}, {"num": 65, "q": "Apparue dans le domaine médical dans les années 1980, l'IRM est :", "opts": {"a": "L'image réelle médicale.", "b": "L'imagerie par résonance magnétique.", "c": "L'information par ressort magnétique."}, "answer": "b"}, {"num": 62, "q": "L'année-lumière est une unité de distance utilisée en astronomie équivalant à :", "opts": {"a": "9 460 millions de kilomètres.", "b": "946 milliards de kilomètres.", "c": "9 460 milliards de kilomètres."}, "answer": "c"}, {"num": 3, "q": "Les trois bateaux sur lesquels Christophe Colomb fait sa première traversée s'appellent la Pinta, la Nina et :", "opts": {"a": "L'Isabella.", "b": "La Santa Maria.", "c": "Le Pourquoi-Pas."}, "answer": "b"}, {"num": 22, "q": "Albert Einstein découvre la théorie de la relativité en :", "opts": {"a": "1886.", "b": "1905.", "c": "1936."}, "answer": "b"}, {"num": 192, "q": "L'odeur que dégagent les fleurs leur sert à :", "opts": {"a": "Éloigner leurs ennemis.", "b": "Se faire remarquer des insectes pollinisateurs.", "c": "Rien : juste à nous faire plaisir."}, "answer": "b"}, {"num": 172, "q": "L'Union internationale pour la conservation de la nature a répertorié combien d'espèces vivantes?", "opts": {"a": "500 000.", "b": "1 million.", "c": "1,7 million."}, "answer": "c"}, {"num": 19, "q": "Le premier clonage d'un mammifère adulte a eu lieu en :", "opts": {"a": "1976.", "b": "1986.", "c": "1996."}, "answer": "c"}, {"num": 21, "q": "L'effet de serre a été découvert en :", "opts": {"a": "1896.", "b": "1926.", "c": "1956."}, "answer": "a"}, {"num": 11, "q": "De combien de cellules est composé l'homme?", "opts": {"a": "30 000.", "b": "60 000 millions.", "c": "100 000 milliards."}, "answer": "c"}, {"num": 60, "q": "L'origine électrique de la foudre a été découverte par :", "opts": {"a": "Isaac Newton.", "b": "Thomas Edison.", "c": "Benjamin Franklin."}, "answer": "c"}, {"num": 140, "q": "L'accord de Montréal pour protéger la couche d'ozone date de :", "opts": {"a": "1977.", "b": "1987.", "c": "1997."}, "answer": "b"}, {"num": 67, "q": "En juin 1758, le premier train régulier est mis en circulation :", "opts": {"a": "En Angleterre.", "b": "En France.", "c": "Aux États-Unis."}, "answer": "a"}, {"num": 78, "q": "Le couteau suisse aux multiples lames a été inventé en 1891 pour :", "opts": {"a": "Les scouts français.", "b": "Les médecins soviétiques.", "c": "L'armée suisse."}, "answer": "c"}, {"num": 182, "q": "Depuis le début du XXe siècle, la température de la Terre a augmenté de :", "opts": {"a": "Moins de 1 degré Celsius.", "b": "1 à 2 degrés Celsius.", "c": "4 à 5 degrés Celsius."}, "answer": "a"}, {"num": 133, "q": "Quel pourcentage de la consommation mondiale d'électricité les énergies renouvelables couvrent-elles?", "opts": {"a": "10 %.", "b": "20 %.", "c": "30 %."}, "answer": "b"}, {"num": 112, "q": "À quel physicien doit-on la théorie des quanta?", "opts": {"a": "Albert Einstein.", "b": "Max Planck.", "c": "Isaac Newton."}, "answer": "b"}, {"num": 54, "q": "Pour momifier le corps des défunts, les Égyptiens conservaient un seul organe, lequel?", "opts": {"a": "Le cerveau.", "b": "Le cœur.", "c": "Les poumons."}, "answer": "b"}, {"num": 29, "q": "La température moyenne de surface sur Mars est :", "opts": {"a": "10 °C.", "b": "– 25 °C.", "c": "– 60 °C."}, "answer": "c"}, {"num": 184, "q": "Un nuage peut contenir jusqu'à :", "opts": {"a": "4 tonnes d'eau.", "b": "400 tonnes d'eau.", "c": "4 000 tonnes d'eau."}, "answer": "c"}, {"num": 179, "q": "Pôle Nord ou pôle Sud, lequel est le plus froid?", "opts": {"a": "Le pôle Nord.", "b": "Le pôle Sud.", "c": "Aucun, ils sont aussi froids l'un que l'autre."}, "answer": "b"}, {"num": 69, "q": "En 1981, le TGV français bat un premier record de vitesse mondial en roulant à :", "opts": {"a": "280 km/h.", "b": "380 km/h.", "c": "420 km/h."}, "answer": "b"}, {"num": 156, "q": "Le biocarburant utilisé en France est produit à partir de deux plantes, lesquelles?", "opts": {"a": "Le colza et le tournesol.", "b": "Le lin et le maïs.", "c": "L'orge et le blé."}, "answer": "a"}, {"num": 157, "q": "En France, la plus grande partie de l'électricité d'origine renouvelable provient :", "opts": {"a": "De l'énergie photovoltaïque.", "b": "De l'énergie hydraulique.", "c": "De l'énergie éolienne."}, "answer": "b"}, {"num": 130, "q": "L'expression « développement durable » a été inventée en 1992 lors du :", "opts": {"a": "Forum économique de Davos.", "b": "Forum de Porto Alegre.", "c": "Sommet de la Terre de Rio."}, "answer": "c"}, {"num": 189, "q": "En forêt, les pompiers luttent contre des feux qui se déplacent à la vitesse de :", "opts": {"a": "2 à 5 mètres à la minute.", "b": "20 à 50 mètres à la minute.", "c": "200 à 500 mètres à la minute."}, "answer": "b"}, {"num": 38, "q": "Quel porte-bonheur Neil Armstrong avait-il emporté avec lui?", "opts": {"a": "Un bracelet en cuivre.", "b": "Une patte de lapin.", "c": "Un ours en peluche."}, "answer": "c"}]}, {"name": "Orthographe et grammaire", "icon": "📚", "questions": [{"num": 116, "q": "Les gastronomes prennent soin de « dresser la table », une expression qui remonte :", "opts": {"a": "Au Moyen Âge, quand on plaçait des planches sur des tréteaux.", "b": "À l'apparition des fourchettes, au XIVe siècle.", "c": "Au XVIIe siècle, lorsque des laquais soutenaient la table."}, "answer": "a"}, {"num": 96, "q": "Que faut-il dire?", "opts": {"a": "Vous n'êtes pas sans ignorer.", "b": "Vous n'êtes pas sans savoir."}, "answer": "b"}, {"num": 114, "q": "L'expression « Il n'y a pas de quoi en faire un fromage » signifie :", "opts": {"a": "Qu'il n'y en a pas assez.", "b": "Qu'il ne faut pas exagérer l'importance des faits.", "c": "Que ce n'est pas bon."}, "answer": "b"}, {"num": 125, "q": "« Aller bon train » signifie :", "opts": {"a": "Être financièrement aisé.", "b": "Aller à bonne allure.", "c": "Avoir l'esprit rapide."}, "answer": "b"}, {"num": 231, "q": "Une mangrove est :", "opts": {"a": "Un animal des marais.", "b": "Une formation végétale du littoral tropical.", "c": "Un fruit exotique."}, "answer": "b"}, {"num": 194, "q": "Une vitamine est par définition :", "opts": {"a": "Une amine nécessaire à la vie.", "b": "Une substance vitale qui donne bonne mine.", "c": "Un aliment qui donne la vie."}, "answer": "a"}, {"num": 15, "q": "Masculin ou féminin? Oligopole est :", "opts": {"a": "Masculin.", "b": "Féminin."}, "answer": "a"}, {"num": 179, "q": "La mandarine s'appelle ainsi car :", "opts": {"a": "Elle a la couleur de la robe des anciens fonctionnaires chinois.", "b": "Elle était le fruit préféré des mandarins.", "c": "Son nom signifie saveur orange en chinois."}, "answer": "a"}, {"num": 173, "q": "La pétanque tire son nom de :", "opts": {"a": "Alfred Pétanque, l'inventeur du jeu.", "b": "Pétanqué, un petit hameau près de Marseille.", "c": "« Pieds tanqués », une expression peu à peu déformée en pétanque."}, "answer": "c"}, {"num": 171, "q": "L'art de lire l'avenir dans le marc de café a pour nom :", "opts": {"a": "Qahwalogie.", "b": "Cafédomancie.", "c": "Caféologie."}, "answer": "b"}, {"num": 28, "q": "Mettez au féminin. Un fruit replet, une mûre :", "opts": {"a": "Replette.", "b": "Replète."}, "answer": "b"}, {"num": 17, "q": "Masculin ou féminin? Abysse est :", "opts": {"a": "Masculin.", "b": "Féminin."}, "answer": "a"}, {"num": 109, "q": "Colchique est :", "opts": {"a": "Masculin.", "b": "Féminin."}, "answer": "a"}, {"num": 243, "q": "Trouvez la bonne orthographe du verbe mettre au futur simple.", "opts": {"a": "Vous mettriez.", "b": "Vous metteriez.", "c": "Vous mettrez."}, "answer": "c"}, {"num": 92, "q": "Optez pour le bon pluriel. Un bail :", "opts": {"a": "Des baux.", "b": "Des bails."}, "answer": "a"}, {"num": 213, "q": "Mettre une terre en jachère, c'est :", "opts": {"a": "La passer en agriculture bio.", "b": "La faire reposer en ne lui faisant pas porter de récolte.", "c": "Lui administrer des pesticides."}, "answer": "b"}, {"num": 30, "q": "Complétez la phrase : En période d'élections, chaque candidat promet de … tous les problèmes.", "opts": {"a": "pallier à.", "b": "pallier."}, "answer": "b"}, {"num": 69, "q": "Masculin ou féminin? Anagramme est :", "opts": {"a": "Masculin.", "b": "Féminin."}, "answer": "b"}, {"num": 55, "q": "Masculin ou féminin, ce mot toujours utilisé au pluriel? Arrhes est :", "opts": {"a": "Masculin.", "b": "Féminin."}, "answer": "b"}, {"num": 54, "q": "Masculin ou féminin, ce mot toujours utilisé au pluriel? Funérailles est :", "opts": {"a": "Masculin.", "b": "Féminin."}, "answer": "b"}, {"num": 143, "q": "Quel nom donne-t-on au costume traditionnel du carnaval de Venise (cape à capuchon noir, tricorne et masque de velours)?", "opts": {"a": "Veneziano.", "b": "Incognito.", "c": "Domino."}, "answer": "c"}, {"num": 120, "q": "Un ménure est :", "opts": {"a": "Un grand oiseau.", "b": "Un reptile amazonien.", "c": "Un arbre australien."}, "answer": "a"}, {"num": 247, "q": "En 1935, un mineur soviétique extrait 175 tonnes de charbon en un temps record. Son exploit est connu grâce au mot :", "opts": {"a": "Stakhanovisme.", "b": "Altruisme.", "c": "Collectivisme."}, "answer": "a"}, {"num": 52, "q": "Masculin ou féminin, ce mot toujours utilisé au pluriel? Sévices est :", "opts": {"a": "Masculin.", "b": "Féminin."}, "answer": "a"}, {"num": 77, "q": "Masculin ou féminin? Interview est :", "opts": {"a": "Masculin.", "b": "Féminin."}, "answer": "b"}, {"num": 124, "q": "Une fatwa est littéralement :", "opts": {"a": "Une condamnation à mort.", "b": "Un avis juridique délivré par un mufti.", "c": "Une mise au ban de la société."}, "answer": "b"}, {"num": 227, "q": "Quelle est la bonne orthographe?", "opts": {"a": "Poulailler.", "b": "Poulallier.", "c": "Poulaillier."}, "answer": "a"}, {"num": 21, "q": "Complétez la phrase : Pierre et Michèle pleurent comme des :", "opts": {"a": "Madeleines.", "b": "Madeleine.", "c": "Madelènes."}, "answer": "b"}, {"num": 119, "q": "Avoir un cœur d'artichaut, c'est :", "opts": {"a": "Être doux comme le cœur de l'artichaut.", "b": "Être inconstant en amour, comme les feuilles qui se détachent du fond de l'artichaut.", "c": "Se protéger de tout sentiment, comme le cœur de l'artichaut derrière ses feuilles."}, "answer": "b"}, {"num": 146, "q": "On doit le mot ch'ti ou ch'timi :", "opts": {"a": "Aux poilus de la Première Guerre mondiale.", "b": "À une bande dessinée de Bécassine.", "c": "À la boutade d'un élu."}, "answer": "a"}, {"num": 236, "q": "Cigare, sérénade, sieste, cacao ou maïs sont empruntés :", "opts": {"a": "Au grec.", "b": "À l'espagnol.", "c": "À l'italien."}, "answer": "b"}, {"num": 14, "q": "Masculin ou féminin? Australopithèque est :", "opts": {"a": "Masculin.", "b": "Féminin."}, "answer": "a"}, {"num": 172, "q": "Pour bien accrocher sa tente au sol, le campeur utilise des petits piquets qui portent un nom de poisson, ce sont des :", "opts": {"a": "Maquereaux.", "b": "Anchois.", "c": "Sardines."}, "answer": "c"}, {"num": 144, "q": "Le mot champagne vient du :", "opts": {"a": "Latin campania, qui signifie plaine.", "b": "Grec kombo, qui signifie nœud.", "c": "Russe kompanie, qui signifie amis."}, "answer": "c"}, {"num": 200, "q": "Les Français disent « allô » en répondant au téléphone car :", "opts": {"a": "Pendant longtemps, ils ont eu l'impression que les lignes étaient « à l'eau ».", "b": "C'est un raccourci de l'expression à l'écoute.", "c": "C'est une déformation du hello anglais."}, "answer": "c"}]}];
+
+// ── STATE ──────────────────────────────────────────────
+let selectedChapterIdx = null;
+let currentQuestions = [];
+let currentIdx = 0;
+let score = 0;
+let answers = [];
+
+// ── DOM ────────────────────────────────────────────────
+const screenHome    = document.getElementById('screen-home');
+const screenQuiz    = document.getElementById('screen-quiz');
+const screenResults = document.getElementById('screen-results');
+const chapterGrid   = document.getElementById('chapter-grid');
+const btnStart      = document.getElementById('btn-start');
+const selCount      = document.getElementById('sel-count');
+const selMode       = document.getElementById('sel-mode');
+const qzMeta        = document.getElementById('qz-meta');
+const qzBar         = document.getElementById('qz-bar');
+const qzScore       = document.getElementById('qz-score');
+const qzNum         = document.getElementById('qz-num');
+const qzText        = document.getElementById('qz-text');
+const qzOptions     = document.getElementById('qz-options');
+const qzFeedback    = document.getElementById('qz-feedback');
+const btnNext       = document.getElementById('btn-next');
+const resEmoji      = document.getElementById('res-emoji');
+const resScore      = document.getElementById('res-score');
+const resLabel      = document.getElementById('res-label');
+const resCorrect    = document.getElementById('res-correct');
+const resWrong      = document.getElementById('res-wrong');
+const resPct        = document.getElementById('res-pct');
+const btnRetry      = document.getElementById('btn-retry');
+const btnHome       = document.getElementById('btn-home');
+const reviewList    = document.getElementById('review-list');
+
+// ── INIT CHAPTERS ──────────────────────────────────────
+QUIZ_DATA.forEach((ch, i) => {
+  const card = document.createElement('div');
+  card.className = 'chapter-card';
+  card.innerHTML = `
+    <div class="ch-icon">${ch.icon}</div>
+    <div class="ch-name">${ch.name}</div>
+    <div class="ch-count">${ch.questions.length} questions</div>
+  `;
+  card.addEventListener('click', () => {
+    document.querySelectorAll('.chapter-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    selectedChapterIdx = i;
+    btnStart.disabled = false;
+  });
+  chapterGrid.appendChild(card);
+});
+
+btnStart.addEventListener('click', startQuiz);
+btnNext.addEventListener('click', nextQuestion);
+btnRetry.addEventListener('click', () => startQuiz());
+btnHome.addEventListener('click', goHome);
+
+// ── QUIZ LOGIC ─────────────────────────────────────────
+function startQuiz() {
+  const chapter = QUIZ_DATA[selectedChapterIdx];
+  const count = parseInt(selCount.value);
+  const mode = selMode.value;
+  let pool = [...chapter.questions];
+  if (mode === 'random') pool = shuffle(pool);
+  currentQuestions = pool.slice(0, Math.min(count, pool.length));
+  currentIdx = 0;
+  score = 0;
+  answers = [];
+  show(screenQuiz);
+  showQuestion();
+}
+
+function showQuestion() {
+  const q = currentQuestions[currentIdx];
+  const total = currentQuestions.length;
+  qzMeta.textContent = `Q ${currentIdx + 1} / ${total}`;
+  qzBar.style.width = `${(currentIdx / total) * 100}%`;
+  qzScore.textContent = `${score} ✓`;
+  qzNum.textContent = `Question ${currentIdx + 1}`;
+  qzText.textContent = q.q;
+  qzFeedback.textContent = '';
+  qzFeedback.className = 'feedback-msg';
+  btnNext.classList.remove('visible');
+  qzOptions.innerHTML = '';
+  Object.entries(q.opts).forEach(([key, val]) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="opt-key">${key}</span><span>${val}</span>`;
+    btn.addEventListener('click', () => handleAnswer(btn, key, q));
+    qzOptions.appendChild(btn);
+  });
+  // scroll to top on new question
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function handleAnswer(clickedBtn, chosenKey, q) {
+  qzOptions.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+  const isCorrect = chosenKey === q.answer;
+  clickedBtn.classList.add(isCorrect ? 'correct' : 'wrong');
+  if (!isCorrect) {
+    qzOptions.querySelectorAll('.option-btn').forEach(b => {
+      if (b.querySelector('.opt-key').textContent === q.answer) b.classList.add('correct');
+    });
+  }
+  if (isCorrect) {
+    score++;
+    qzScore.textContent = `${score} ✓`;
+    qzFeedback.textContent = '✓ Bravo !';
+    qzFeedback.className = 'feedback-msg ok';
+  } else {
+    qzFeedback.textContent = `✗ La bonne réponse était ${q.answer.toUpperCase()}.`;
+    qzFeedback.className = 'feedback-msg bad';
+  }
+  answers.push({ q: q.q, opts: q.opts, userKey: chosenKey, correctKey: q.answer });
+  btnNext.classList.add('visible');
+  btnNext.textContent = currentIdx + 1 < currentQuestions.length ? 'Suivant →' : 'Voir les résultats →';
+}
+
+function nextQuestion() {
+  currentIdx++;
+  if (currentIdx < currentQuestions.length) showQuestion();
+  else showResults();
+}
+
+function showResults() {
+  const total = currentQuestions.length;
+  const pct = Math.round((score / total) * 100);
+  let emoji = '😅', label = 'Continuez à vous entraîner !';
+  if (pct >= 90) { emoji = '🏆'; label = 'Excellent ! Vous maîtrisez ce sujet.'; }
+  else if (pct >= 70) { emoji = '🎉'; label = 'Très bon score, bravo !'; }
+  else if (pct >= 50) { emoji = '👍'; label = 'Pas mal, mais il reste des progrès à faire.'; }
+  resEmoji.textContent = emoji;
+  resScore.textContent = `${score}/${total}`;
+  resLabel.textContent = label;
+  resCorrect.textContent = score;
+  resWrong.textContent = total - score;
+  resPct.textContent = pct + '%';
+  reviewList.innerHTML = '';
+  const wrong = answers.filter(a => a.userKey !== a.correctKey);
+  if (wrong.length === 0) {
+    reviewList.innerHTML = '<p style="color:var(--correct);font-size:.9rem;">Toutes les réponses étaient correctes 🎉</p>';
+  } else {
+    wrong.forEach(a => {
+      const div = document.createElement('div');
+      div.className = 'review-item r-wrong';
+      div.innerHTML = `
+        <div class="r-q">${a.q}</div>
+        <div class="r-info">
+          Votre réponse : <span class="your">${a.userKey.toUpperCase()}. ${a.opts[a.userKey]}</span><br>
+          Bonne réponse : <span class="ans">${a.correctKey.toUpperCase()}. ${a.opts[a.correctKey]}</span>
+        </div>
+      `;
+      reviewList.appendChild(div);
+    });
+  }
+  show(screenResults);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goHome() { show(screenHome); }
+
+function show(el) {
+  [screenHome, screenQuiz, screenResults].forEach(s => s.style.display = 'none');
+  el.style.display = 'flex';
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ── SERVICE WORKER ─────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+// ── PWA INSTALL BANNER ─────────────────────────────────
+let deferredPrompt = null;
+const banner = document.getElementById('install-banner');
+const btnInstall = document.getElementById('btn-install');
+const btnDismiss = document.getElementById('btn-dismiss');
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  banner.classList.add('show');
+});
+
+btnInstall.addEventListener('click', async () => {
+  banner.classList.remove('show');
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+  }
+});
+
+btnDismiss.addEventListener('click', () => banner.classList.remove('show'));
+
+// Init
+show(screenHome);
+</script>
+</body>
+</html>
